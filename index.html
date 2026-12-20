@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Temizlik Kontrol</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#eef3f3;color:#12302f}
+main{max-width:520px;margin:auto;padding:16px}
+h1{font-size:20px;margin:8px 0}
+.c{background:#fff;border-radius:10px;padding:14px;margin:10px 0;border-left:5px solid #0f766e}
+input,select,button{font:inherit;padding:13px;border-radius:8px;border:1px solid #b6c8c6;width:100%;box-sizing:border-box;margin:4px 0}
+button{background:#0f766e;color:#fff;border:0;font-weight:600}
+button:disabled{background:#6b8f8c}
+.is{padding:8px 0;border-top:1px solid #e2ebea}.p{color:#0f766e;font-size:14px;font-weight:600}.e{color:#b91c1c}.k{color:#15803d;font-size:13px}
+</style></head><body><main><h1 id="t">Temizlik kontrol</h1><div id="v"></div></main>
+<script>
+const API='https://script.google.com/macros/s/AKfycbzQqceeUhWPcgapBYyGyFXDFeRLfV-XQzR8e1dGgUwEfZHpZixy2ERG7ZO75Vj2ulHT/exec';
+const S=new URLSearchParams(location.search).get('s');
+let pw='',D=null,kisi='';
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(o){const r=await fetch(API,{method:'POST',body:JSON.stringify(o)});const j=await r.json();if(j.err)throw j.err;return j}
+function giris(){
+  $('v').innerHTML=S?`<div class=c><b>Şifre</b><input id=pw type=password autocomplete=off><button onclick="gir()">Giriş</button><div id=h class=e></div></div>`
+  :`<div class="c e">Bu sayfa servis QR koduyla açılmalıdır.</div>`;
+}
+async function gir(){
+  pw=$('pw').value;
+  try{D=await api({a:'staff',pw,s:S});$('t').textContent=D.ad;ciz()}catch(e){$('h').textContent=e}
+}
+function ciz(){
+  $('v').innerHTML=`<div class=c><b>Adınız</b><select id=k onchange="kisi=this.value;ciz2()"><option value="">Listeden seçin</option>${D.kisiler.map(x=>`<option ${x==kisi?'selected':''}>${esc(x)}</option>`).join('')}</select></div><div id=g></div>`;
+  ciz2();
+}
+function ciz2(){
+  const bl=[...D.periyotlar];D.gorevler.forEach(x=>{if(!bl.includes(x.p))bl.push(x.p)});
+  const h=bl.map(b=>{const l=D.gorevler.map((x,i)=>[x,i]).filter(a=>a[0].p==b);
+    return l.length?`<div class=c><div class=p>${esc(b)}</div>${l.map(a=>`<div class=is><b>${esc(a[0].g)}</b><button id=b${a[1]} onclick="yapildi(${a[1]})">Temizlik yapıldı</button><div id=m${a[1]} class=k></div></div>`).join('')}</div>`:''}).join('');
+  $('g').innerHTML=kisi?(h||'<div class=c>Bu servis için görev tanımlı değil.</div>'):'';
+}
+async function yapildi(i){
+  const b=$('b'+i),x=D.gorevler[i];b.disabled=true;
+  try{await api({a:'done',pw,s:S,k:kisi,g:x.g,p:x.p});
+    $('m'+i).textContent='✓ Kaydedildi '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+    setTimeout(()=>b.disabled=false,5000);
+  }catch(e){$('m'+i).innerHTML='<span class=e>Kaydedilemedi: '+esc(e)+'</span>';b.disabled=false}
+}
+giris();
+</script></body></html>

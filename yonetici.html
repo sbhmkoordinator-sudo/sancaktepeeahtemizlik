@@ -1,0 +1,61 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Temizlik yönetici</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#eef3f3;color:#12302f}
+main{max-width:640px;margin:auto;padding:16px}
+h1{font-size:20px}h2{font-size:16px;margin:0 0 6px}
+.c{background:#fff;border-radius:10px;padding:14px;margin:10px 0;border-left:5px solid #0f766e}
+input,select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #b6c8c6;box-sizing:border-box;margin:3px 0;width:100%}
+button{background:#0f766e;color:#fff;border:0;font-weight:600;cursor:pointer}
+button.pl{width:36px;padding:4px;font-size:20px;line-height:1}.g{border-top:1px solid #cfe0de;margin-top:10px;padding-top:6px}button.x{background:#b91c1c;width:auto;padding:6px 12px}
+.s{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #e2ebea}
+.r{display:flex;gap:6px}.r>*{flex:1}.e{color:#b91c1c}small{color:#5b7774}
+#url{word-break:break-all;font-size:12px;color:#5b7774}
+</style></head><body><main><h1>Temizlik yönetici ekranı</h1><div id="v">
+<div class=c><b>Yönetici şifresi</b><input id=pw type=password><button onclick="giris()">Giriş</button><div id=hata class=e></div></div></div></main>
+<script>
+const API='https://script.google.com/macros/s/AKfycbzQqceeUhWPcgapBYyGyFXDFeRLfV-XQzR8e1dGgUwEfZHpZixy2ERG7ZO75Vj2ulHT/exec';
+let pw='',DB={Servisler:[],Personel:[],Periyotlar:[],Gorevler:[]},cur='';
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(o){const r=await fetch(API,{method:'POST',body:JSON.stringify(o)});const j=await r.json();if(j.err)throw j.err;return j}
+async function giris(){pw=$('pw').value;try{DB=await api({a:'load',pw});DB.Periyotlar=DB.Periyotlar||[];cur=DB.Servisler[0]?DB.Servisler[0][0]:'';ciz()}catch(e){$('hata').textContent=e}}
+async function kaydet(t){try{await api({a:'save',pw,t,rows:DB[t]})}catch(e){alert('Kaydedilemedi: '+e)}}
+function liste(t,i,x,etiket){return `<div class=s><span>${etiket}</span><button class=x onclick="sil('${t}',${i})">Sil</button></div>`}
+function basliklar(){const b=DB.Periyotlar.filter(x=>x[0]==cur).map(x=>x[1]);DB.Gorevler.forEach(x=>{if(x[0]==cur&&!b.includes(x[2]))b.push(x[2])});return b}
+function ciz(){
+  const sv=DB.Servisler.find(x=>x[0]==cur);
+  let h=`<div class=c><h2>Servis</h2><select onchange="cur=this.value;ciz()">${DB.Servisler.map(x=>`<option value="${x[0]}" ${x[0]==cur?'selected':''}>${esc(x[1])}</option>`).join('')}</select>
+  <div class=r><input id=ys placeholder="Yeni servis adı"><button onclick="servisEkle()">Servis ekle</button></div></div>`;
+  if(sv){
+    h+=`<div class=c><h2>Personel – ${esc(sv[1])}</h2>${DB.Personel.map((x,i)=>x[0]==cur?liste('Personel',i,x,`${esc(x[2])} <small>${esc(x[1])}</small>`):'').join('')}
+    <div class=r><input id=tc placeholder="TC kimlik no" maxlength=11 inputmode=numeric><input id=ad placeholder="Ad soyad"></div><button onclick="personelEkle()">Personel ekle</button></div>
+    <div class=c><div class=s><h2>Yapılacak işler – ${esc(sv[1])}</h2><span><small>Zaman dilimi ekle</small> <button class=pl title="Zaman dilimi ekle" onclick="baslikEkle()">+</button></span></div>
+    ${basliklar().map((b,j)=>`<div class=g><div class=s><b>${esc(b)}</b><span><small>İş ekle</small> <button class=pl title="İş ekle" onclick="isEkle(${j})">+</button> <button class=x onclick="baslikSil(${j})">Sil</button></span></div>${DB.Gorevler.map((x,i)=>x[0]==cur&&x[2]==b?liste('Gorevler',i,x,esc(x[1])):'').join('')}</div>`).join('')||'<small>Önce üstteki + ile bir zaman dilimi ekleyin (örn. Günde 2 kez).</small>'}</div>
+    <div class=c><h2>QR kod – ${esc(sv[1])}</h2><div id=qr></div><div id=url></div>
+    <div class=r><button onclick="indir()">PNG indir</button><button onclick="yazdir()">Yazdır</button></div>
+    <button class=x style="margin-top:12px" onclick="servisSil()">Bu servisi sil</button></div>`;
+  }
+  $('v').innerHTML=h;
+  if(sv){const u=new URL('index.html?s='+sv[0],location.href).href;new QRCode($('qr'),{text:u,width:240,height:240});$('url').textContent=u}
+}
+function servisEkle(){const ad=$('ys').value.trim();if(!ad)return;cur='s'+Date.now().toString(36);DB.Servisler.push([cur,ad]);kaydet('Servisler');ciz()}
+function personelEkle(){const tc=$('tc').value.trim(),ad=$('ad').value.trim();
+  if(!/^\d{11}$/.test(tc)||!ad){alert('TC 11 haneli olmalı ve ad soyad girilmelidir.');return}
+  DB.Personel.push([cur,tc,ad]);kaydet('Personel');ciz()}
+function baslikEkle(){const b=(prompt('Zaman dilimi (örn. Günde 2 kez, Haftada 1 kez):')||'').trim();if(!b||basliklar().includes(b))return;
+  DB.Periyotlar.push([cur,b]);kaydet('Periyotlar');ciz()}
+function isEkle(j){const b=basliklar()[j],g=(prompt('"'+b+'" altında yapılacak iş:')||'').trim();if(!g)return;
+  DB.Gorevler.push([cur,g,b]);kaydet('Gorevler');ciz()}
+function baslikSil(j){const b=basliklar()[j];if(!confirm('"'+b+'" başlığı ve altındaki işler silinsin mi?'))return;
+  DB.Periyotlar=DB.Periyotlar.filter(x=>!(x[0]==cur&&x[1]==b));DB.Gorevler=DB.Gorevler.filter(x=>!(x[0]==cur&&x[2]==b));
+  kaydet('Periyotlar');kaydet('Gorevler');ciz()}
+function sil(t,i){if(!confirm('Silinsin mi?'))return;DB[t].splice(i,1);kaydet(t);ciz()}
+function servisSil(){if(!confirm('Servis, personeli ve işleri silinsin mi?'))return;
+  DB.Servisler=DB.Servisler.filter(x=>x[0]!=cur);DB.Personel=DB.Personel.filter(x=>x[0]!=cur);DB.Gorevler=DB.Gorevler.filter(x=>x[0]!=cur);DB.Periyotlar=DB.Periyotlar.filter(x=>x[0]!=cur);
+  ['Servisler','Personel','Periyotlar','Gorevler'].forEach(kaydet);cur=DB.Servisler[0]?DB.Servisler[0][0]:'';ciz()}
+function png(){return $('qr').querySelector('canvas').toDataURL('image/png')}
+function indir(){const sv=DB.Servisler.find(x=>x[0]==cur),a=document.createElement('a');a.href=png();a.download='qr-'+sv[1]+'.png';a.click()}
+function yazdir(){const sv=DB.Servisler.find(x=>x[0]==cur),w=open('');
+  w.document.write(`<body style="font-family:sans-serif;text-align:center"><h1>${esc(sv[1])}</h1><img src="${png()}" width=320><p>Temizlik sonrası QR kodu okutun</p>`);w.document.close();w.onload=()=>w.print();setTimeout(()=>w.print(),300)}
+</script></body></html>
