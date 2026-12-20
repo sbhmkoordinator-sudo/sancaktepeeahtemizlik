@@ -1,25 +1,25 @@
 <!DOCTYPE html><html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Temizlik Kontrol</title>
 <style>
-body{font-family:system-ui,sans-serif;margin:0;background:#eef3f3;color:#12302f}
+body{font-family:system-ui,sans-serif;margin:0;color:#0f2a35;min-height:100vh;background:linear-gradient(150deg,#c4e1f4 0%,#d2eee5 55%,#c2e8d6 100%) fixed}
 main{max-width:520px;margin:auto;padding:16px}
 h1{font-size:20px;margin:8px 0}
-.c{background:#fff;border-radius:10px;padding:14px;margin:10px 0;border-left:5px solid #0f766e}
-.m{border-left-color:#15803d;background:#ecfdf3;text-align:center;font-size:16px;line-height:1.5}
+.c{background:#ffffffee;border-radius:12px;padding:14px;margin:10px 0;border-left:5px solid #0e7fb8;box-shadow:0 1px 5px #0b5fa51f}
+.m{border-left-color:#15803d;background:#e6f8ee;text-align:center;font-size:16px;line-height:1.5}
 input,select,button{font:inherit;padding:13px;border-radius:8px;border:1px solid #b6c8c6;width:100%;box-sizing:border-box;margin:4px 0}
-button{background:#0f766e;color:#fff;border:0;font-weight:600}
+button{background:linear-gradient(135deg,#0b6bb5,#0f8a6a);color:#fff;border:0;font-weight:600}
 button:disabled{background:#6b8f8c}
-.is{padding:8px 0;border-top:1px solid #e2ebea}.p{color:#0f766e;font-size:14px;font-weight:600}.e{color:#b91c1c}.k{color:#15803d;font-size:13px;margin-top:2px}
-.v{font-size:12px;background:#e0f2f1;color:#0f766e;border-radius:10px;padding:2px 8px;margin-left:6px}
-.hd{display:flex;align-items:center;gap:12px;background:#fff;border-radius:10px;padding:10px 14px;margin:0 0 10px;border-bottom:4px solid #0057a8}
-.hd img{width:64px;height:auto;flex:none}
-.hd b{font-size:13px;line-height:1.3;color:#1b1464;letter-spacing:.2px}
+.is{padding:8px 0;border-top:1px solid #e2ebea}.p{color:#0b4f7f;font-size:15px;font-weight:600;cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}.p::-webkit-details-marker{display:none}.p::before{content:'▸';color:#0f8a6a}details[open]>.p::before{content:'▾'}.sy{margin-left:auto;background:#d7ecf8;color:#0b4f7f;border-radius:10px;padding:1px 9px;font-size:12px}.e{color:#b91c1c}.k{color:#15803d;font-size:13px;margin-top:2px}
+.v{font-size:12px;background:#d3f0e4;color:#0b6b4f;border-radius:10px;padding:2px 8px;margin-left:6px}
+.hd{display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,#0b5fa5,#0f8a6a);border-radius:12px;padding:10px 14px;margin:0 0 10px;box-shadow:0 2px 8px #0b5fa533}
+.hd img{width:56px;height:auto;flex:none;background:#fff;border-radius:8px;padding:3px}
+.hd b{font-size:13px;line-height:1.3;color:#fff;letter-spacing:.2px}
 </style></head><body><main><div class=hd><img id=logo alt="Hastane logosu"><b>SANCAKTEPE ŞEHİT PROF. DR. İLHAN VARANK EĞİTİM VE ARAŞTIRMA HASTANESİ</b></div><h1 id="t">Temizlik kontrol</h1><div id="v"></div></main>
 <script>
 const API='https://script.google.com/macros/s/AKfycbzQqceeUhWPcgapBYyGyFXDFeRLfV-XQzR8e1dGgUwEfZHpZixy2ERG7ZO75Vj2ulHT/exec';
 const S=new URLSearchParams(location.search).get('s');
 const MESAJ=['Güzel bir ekip çalışmasıydı, teşekkürler!','Temiz bir ortam, sağlıklı bir gelecektir.','Sizin sayenizde herkes için temiz ve güvenli bir alan.','Küçük işlerin büyük farkı: teşekkürler!','Özenli çalışmanız fark yaratıyor.','Bugün de harika iş çıkardınız!'];
-let pw='',D=null,kisi='',yuk=false;
+let pw='',D=null,kisi='',yuk=false;const KAPALI={};function tg(el){KAPALI[el.dataset.b]=!el.open}
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function api(o){const r=await fetch(API,{method:'POST',body:JSON.stringify(o)});const j=await r.json();if(j.err)throw j.err;return j}
 function giris(){
@@ -36,17 +36,17 @@ function ciz(){
   ciz2();
 }
 function ciz2(){
-  const gl=D.gorevler.filter(x=>x.gl);
+  const gl=D.gorevler.filter(x=>x.gl&&x.ak);
   const hepsi=gl.length>0&&gl.every(x=>x.d.length>=x.n);
   $('mot').innerHTML=kisi&&hepsi?`<div class="c m">🎉 <b>Emeğinize sağlık!</b><br>Tüm işleri zamanında tamamladınız.<br><i>${MESAJ[new Date().getDate()%MESAJ.length]}</i></div>`:'';
   const bl=[...D.periyotlar];D.gorevler.forEach(x=>{if(!bl.includes(x.p))bl.push(x.p)});
-  const h=bl.map(b=>{const l=D.gorevler.map((x,i)=>[x,i]).filter(a=>a[0].p==b);
-    return l.length?`<div class=c><div class=p>${esc(b)}</div>${l.map(a=>{
-      const t=a[0],i=a[1],dolu=t.d.length>=t.n,ben=t.n>1&&t.d.some(z=>z.k==kisi);
-      return `<div class=is><b>${esc(t.g)}</b>${t.n>1?`<span class=v>${t.d.length}/${t.n} vardiya</span>`:''}
+  const h=bl.map(b=>{const l=D.gorevler.map((x,i)=>[x,i]).filter(a=>a[0].p==b&&a[0].ak);
+    return l.length?`<details class=c data-b="${esc(b)}" ${KAPALI[b]?'':'open'} ontoggle="tg(this)"><summary class=p>${esc(b)}<span class=sy>${l.filter(a=>a[0].d.length>=a[0].n).length}/${l.length}</span></summary>${l.map(a=>{
+      const t=a[0],i=a[1],dolu=t.d.length>=t.n,ben=t.n>1&&t.d.some(z=>z.k==kisi&&z.dk==D.bn);
+      return `<div class=is><b>${esc(t.g)}</b>${t.n>1?`<span class=v>${t.d.length}/${t.n} ${t.tur=='g'?'vardiya':'bu dönem'}</span>`:''}
       <div class=k>${t.d.map(z=>'✓ '+esc(z.k)+' – '+esc(z.t)).join('<br>')}</div>
-      <button ${dolu||ben||yuk?'disabled':''} onclick="yapildi(${i})">${dolu?'Bugün tamamlandı':ben?'Siz işaretlediniz':t.n>1?'Bu vardiyayı yaptım':'Temizlik yapıldı'}</button></div>`}).join('')}</div>`:''}).join('');
-  $('g').innerHTML=kisi?(h||'<div class=c>Bu servis için görev tanımlı değil.</div>'):'';
+      <button ${dolu||ben||yuk?'disabled':''} onclick="yapildi(${i})">${dolu?'Bugün tamamlandı':ben?'Siz işaretlediniz':t.n>1?'Bu vardiyayı yaptım':'Temizlik yapıldı'}</button></div>`}).join('')}</details>`:''}).join('');
+  $('g').innerHTML=kisi?(h||'<div class=c>Bu servis için bugün planlı iş yok.</div>'):'';
 }
 async function yapildi(i){
   if(yuk)return;const x=D.gorevler[i];yuk=true;ciz2();
