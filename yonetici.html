@@ -86,9 +86,14 @@ function basliklar(){const b=DB.Periyotlar.filter(x=>x[0]==cur).map(x=>x[1]);DB.
 function td(el){ACIK[cur+'|'+el.dataset.b]=el.open}
 function ara(el){const q=el.value.toLocaleLowerCase('tr');el.closest('.c').querySelectorAll('.pi').forEach(x=>x.style.display=x.textContent.toLocaleLowerCase('tr').includes(q)?'':'none')}
 function ciz(){
+  try{cizIc()}catch(e){console.error(e);$('v').innerHTML='<div class="c e"><b>Ekran çizilemedi:</b> '+esc((e&&e.message)||e)+'<br><small>Sayfayı sert yenileyin (Ctrl+Shift+R). Sürerse bu mesajı iletin. Apps Script\'in son sürümünün yayınlandığından da emin olun.</small></div>'}}
+function cizIc(){
+  if(!DB.Durum||!DB.Bugun)throw new Error('Sunucu eski sürüm (Code.gs yeni sürüm olarak yayınlanmamış)');
   zilCiz();
   const sv=DB.Servisler.find(x=>x[0]==cur),dm={};DB.Durum.forEach(x=>dm[x.id]=x);
-  let h=`<div class=c>${DB.Servisler.length?`<select onchange="cur=this.value;acik='';ciz()">${DB.Servisler.map(x=>{const d=dm[x[0]],k=d&&d.yapilan<d.gerekli;return `<option value="${esc(x[0])}" ${x[0]==cur?'selected':''}>${k?'⚠ ':''}${esc(x[1])}</option>`}).join('')}</select>`:'<small>Henüz servis yok.</small>'}
+  const ids=DB.Servisler.map(x=>x[0]),cakisan=ids.filter((x,i)=>ids.indexOf(x)!=i);
+  let h=cakisan.length?`<div class="c e"><b>Uyarı:</b> Aynı kimliğe sahip servisler var (${esc([...new Set(cakisan)].join(', '))}). E-Tablodaki "Servisler" sayfasında A sütunundaki kimlikleri benzersiz yapın; aksi halde servisler karışır.</div>`:'';
+  h+=`<div class=c>${DB.Servisler.length?`<select onchange="cur=this.value;acik='';ciz()">${DB.Servisler.map(x=>{const d=dm[x[0]],k=d&&d.yapilan<d.gerekli;return `<option value="${esc(x[0])}" ${x[0]==cur?'selected':''}>${k?'⚠ ':''}${esc(x[1])}</option>`}).join('')}</select>`:'<small>Henüz servis yok.</small>'}
   <details class=ek><summary>＋ Yeni servis ekle</summary><div class=fr><input id=ys placeholder="Servis adı"><button onclick="servisEkle()">Ekle</button></div>
   <small>veya Excel'den servis adlarını (tek sütun) yapıştırın:</small><textarea id=ts placeholder="Her satır bir servis adı"></textarea><button onclick="servisToplu()">Yapıştırılan servisleri ekle</button></details></div>`;
   if(sv){
